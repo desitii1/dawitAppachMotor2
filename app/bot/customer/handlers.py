@@ -24,6 +24,7 @@ from app.services.submission_service import (
 )
 
 logger = logging.getLogger(__name__)
+GROUP_INVITE_URL = "https://t.me/+gRvFJWUgCKxkNWJk"
 router = Router(name="customer")
 router.message.filter(F.chat.type == ChatType.PRIVATE)
 
@@ -47,6 +48,12 @@ async def _send_board(message: Message, session, *, include_welcome: bool = True
 async def start(message: Message) -> None:
     if message.from_user is None:
         return
+    await message.answer(
+        f"Join our group for updates and announcements:\n{GROUP_INVITE_URL}",
+        reply_markup=InlineKeyboardMarkup(inline_keyboard=[[
+            InlineKeyboardButton(text="Join Group", url=GROUP_INVITE_URL),
+        ]]),
+    )
     async with SessionFactory() as session:
         await get_or_create_user(
             session,

@@ -29,11 +29,15 @@ OPEN_REVIEW = (
 )
 
 
+GROUP_INVITE_URL = "https://t.me/+gRvFJWUgCKxkNWJk"
+
+
 def approval_customer_message(lottery_name: str, numbers: str, amount) -> str:
     return (
         "Your payment has been approved!\n\n"
         f"Lottery: {lottery_name} Numbers: {numbers} Amount: {format_money(amount)} ETB\n\n"
-        "Thank you for participating!"
+        "Thank you for participating!\n\n"
+        f"Join our group: {GROUP_INVITE_URL}"
     )
 
 

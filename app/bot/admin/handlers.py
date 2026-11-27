@@ -445,7 +445,7 @@ async def _show_numbers(callback: CallbackQuery, status_name: str) -> None:
             for item in result.scalars():
                 label = display_number(item.number)
                 if item.status == NumberStatus.SOLD.value:
-                    lines.append(f"{label}-{buyer_phone_for(item) or 'unknown'}")
+                    lines.append(f"{label}-{buyer_phone_for(item) or 'unknown'}🔴")
                 elif item.status == NumberStatus.BLOCKED.value:
                     lines.append(f"{label}-BLOCKED")
                 else:
@@ -456,7 +456,7 @@ async def _show_numbers(callback: CallbackQuery, status_name: str) -> None:
             numbers = await numbers_by_status(session, lottery, status)
             if status == NumberStatus.SOLD.value:
                 lines = [
-                    f"{display_number(item.number)}-{buyer_phone_for(item) or 'unknown'}"
+                    f"{display_number(item.number)}-{buyer_phone_for(item) or 'unknown'}🔴"
                     for item in numbers
                 ]
             else:

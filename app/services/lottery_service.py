@@ -52,7 +52,7 @@ def mask_phone(phone: str) -> str:
 def customer_number_line(number: str, status: str, phone: str | None) -> str:
     label = display_number(number)
     if status == NumberStatus.SOLD.value:
-        return f"{label}-{mask_phone(phone)}" if phone else f"{label}-SOLD"
+        return f"{label}-{mask_phone(phone)}🔴" if phone else f"{label}-SOLD🔴"
     if status == NumberStatus.BLOCKED.value:
         return f"{label}-BLOCKED"
     return label
