@@ -6,3 +6,4 @@ __pycache__/
 .idea/
 .vscode/
 test.db
+.env.example
