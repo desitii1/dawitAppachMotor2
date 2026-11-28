@@ -91,23 +91,23 @@ async def create_number_submission(
 ) -> tuple[Submission | None, str]:
     lottery = await get_active_lottery(session)
     if lottery is None or lottery.status != "OPEN":
-        return None, "There is no open lottery at the moment."
+        return None, "በአሁኑ ጊዜ ክፍት እጣ የለም።"
 
     width = number_width(lottery)
     requested = [part.strip() for part in number_text.split(",") if part.strip()]
     if not requested:
-        return None, "Please send numbers separated by commas, for example: 025, 031"
+        return None, "ቁጥሮችን በኮማ ለይተው ይላኩ (ምሳሌ: 25, 31)"
 
     normalized: list[str] = []
     for item in requested:
         if not item.isdigit():
-            return None, f"'{item}' is not a valid number."
+            return None, f"'{item}' ትክክለኛ ቁጥር አይደለም።"
         value = int(item)
         if value < lottery.start_number or value > lottery.end_number:
-            return None, f"Number {display_number(format_number(value, width))} is not in this lottery."
+            return None, f"ቁጥር {display_number(format_number(value, width))} በዚህ እጣ ውስጥ የለም።"
         normalized.append(format_number(value, width))
     if len(set(normalized)) != len(normalized):
-        return None, "Please do not repeat numbers in the same submission."
+        return None, "ተመሳሳይ ቁጥር አይድገሙ።"
 
     pending = await get_pending_submission(session, user.id)
     if pending is not None and pending.lottery_id == lottery.id:
@@ -130,13 +130,13 @@ async def create_number_submission(
         )
         lottery_number = result.scalar_one_or_none()
         if lottery_number is None:
-            return None, f"Number {display_number(value)} does not belong to this lottery."
+            return None, f"ቁጥር {display_number(value)} በዚህ እጣ ውስጥ የለም።"
         if lottery_number.status != NumberStatus.AVAILABLE.value:
-            return None, f"Number {display_number(value)} is not available."
+            return None, f"ቁጥር {display_number(value)} ተይዟል።"
         if lottery_number.id in existing_ids:
             return None, (
-                f"Number {display_number(value)} is already in your selection. "
-                "Send a different number or your phone number."
+                f"ቁጥር {display_number(value)} ቀድመው መርጠውታል። "
+                "ሌላ ቁጥር ወይም ስልክዎን ይላኩ።"
             )
         chosen.append((lottery_number.id, lottery_number.number))
         existing_ids.add(lottery_number.id)
@@ -160,14 +160,14 @@ async def create_number_submission(
     submission.total_amount = Decimal(str(lottery.ticket_price)) * len(labels)
     await session.commit()
     shown = ", ".join(display_number(label) for label in labels)
-    return submission, f"Selected: {shown}\nTotal: {format_money(submission.total_amount)} ETB"
+    return submission, f"የተመረጡ: {shown}\nጠቅላላ: {format_money(submission.total_amount)} ብር"
 
 
 
 def save_phone(submission: Submission, user: User, phone: str) -> str | None:
     cleaned = phone.strip()
     if not valid_phone(cleaned):
-        return "Invalid phone number. Please send a valid phone number such as 0912345678."
+        return "ትክክለኛ ስልክ ቁጥር ይላኩ (ምሳሌ: 0912345678)።"
     submission.phone_number = cleaned
     user.phone_number = cleaned
     return None

@@ -52,9 +52,9 @@ def mask_phone(phone: str) -> str:
 def customer_number_line(number: str, status: str, phone: str | None) -> str:
     label = display_number(number)
     if status == NumberStatus.SOLD.value:
-        return f"{label}-{mask_phone(phone)}🔴" if phone else f"{label}-SOLD🔴"
+        return f"{label}-{mask_phone(phone)}🔴" if phone else f"{label}-ተሽጧል🔴"
     if status == NumberStatus.BLOCKED.value:
-        return f"{label}-BLOCKED"
+        return f"{label}-ተዘግቷል"
     return label
 
 
@@ -212,13 +212,13 @@ async def render_customer_board(session: AsyncSession) -> str | None:
     )
     lines = [
         f"<b>{escape(lottery.name)}</b>",
-        f"Ticket price: {format_money(lottery.ticket_price)} ETB",
+        f"ዋጋ: {format_money(lottery.ticket_price)} ብር",
         "",
     ]
     for item in result.scalars():
         lines.append(customer_number_line(item.number, item.status, buyer_phone_for(item)))
     lines.append("")
-    lines.append("Send the number or numbers you choose, separated by commas. You can send them again to add more.")
+    lines.append("የመረጡትን ቁጥር ይላኩ (ከአንድ በላይ ከሆነ በኮማ ለይተው ይላኩ)።")
     return "\n".join(lines)
 
 

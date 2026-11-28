@@ -289,7 +289,7 @@ async def test_customer_cannot_select_number_outside_range(session_factory):
         user = await get_or_create_user(session, 101, None, "Alice")
         submission, msg = await create_number_submission(session, user, "99")
         assert submission is None
-        assert "not in this lottery" in msg.lower() or "not in this lottery" in msg
+        assert "የለም" in msg
 
 
 async def test_customer_cannot_select_sold_number(session_factory):
@@ -307,7 +307,7 @@ async def test_customer_cannot_select_sold_number(session_factory):
         user = await get_or_create_user(session, 101, None, "Alice")
         submission, msg = await create_number_submission(session, user, "5")
         assert submission is None
-        assert "not available" in msg.lower()
+        assert "ተይዟል" in msg
 
 
 async def test_customer_can_send_additional_numbers(session_factory):

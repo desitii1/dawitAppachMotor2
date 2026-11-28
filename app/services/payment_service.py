@@ -34,23 +34,21 @@ GROUP_INVITE_URL = "https://t.me/+gRvFJWUgCKxkNWJk"
 
 def approval_customer_message(lottery_name: str, numbers: str, amount) -> str:
     return (
-        "Your payment has been approved!\n\n"
-        f"Lottery: {lottery_name} Numbers: {numbers} Amount: {format_money(amount)} ETB\n\n"
-        "Thank you for participating!\n\n"
-        f"Join our group: {GROUP_INVITE_URL}"
+        "ክፍያዎ ጸድቋል! 👍👍👍\n\n"
+        f"እጣ: {lottery_name}\n"
+        f"ቁጥር: {numbers}\n"
+        f"መጠን: {format_money(amount)} ብር\n\n"
+        "እናመሰግናለን!\n"
+        f"ግሩፕ: {GROUP_INVITE_URL}"
     )
 
 
 def conflict_customer_message() -> str:
-    return (
-        "Your payment requires additional review.\n\n"
-        "One or more selected numbers have already been purchased by another customer.\n\n"
-        "Our administrator will contact you."
-    )
+    return "የመረጡት ቁጥር ቀድሞ ተሸጧል። አስተዳዳሪው ያናግርዎታል።"
 
 
 def rejection_customer_message() -> str:
-    return "Your payment was rejected. Our administrator will contact you."
+    return "ክፍያዎ ውድቅ ተደርጓል። አስተዳዳሪው ያናግርዎታል።"
 
 
 def _conflict_message(numbers: list[LotteryNumber]) -> str:

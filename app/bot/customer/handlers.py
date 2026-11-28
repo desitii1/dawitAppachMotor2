@@ -32,9 +32,9 @@ router.message.filter(F.chat.type == ChatType.PRIVATE)
 async def _send_board(message: Message, session, *, include_welcome: bool = True) -> None:
     board = await render_customer_board(session)
     if board is None:
-        text = "Welcome to Dawit Appach Motor.\n\nThere is no open lottery at the moment." if include_welcome else "There is no open lottery at the moment."
+        text = "እንኳን ደህና መጡ!\n\nበአሁኑ ጊዜ ክፍት እጣ የለም።" if include_welcome else "በአሁኑ ጊዜ ክፍት እጣ የለም።"
     elif include_welcome:
-        text = "Welcome to Dawit Appach Motor.\n\n" + board
+        text = "እንኳን ደህና መጡ!\n\n" + board
     else:
         text = board
     parts = chunk_text(text)
@@ -49,9 +49,9 @@ async def start(message: Message) -> None:
     if message.from_user is None:
         return
     await message.answer(
-        f"Join our group for updates and announcements:\n{GROUP_INVITE_URL}",
+        f"ለመረጃ ግሩፓችንን ይቀላቀሉ:\n{GROUP_INVITE_URL}",
         reply_markup=InlineKeyboardMarkup(inline_keyboard=[[
-            InlineKeyboardButton(text="Join Group", url=GROUP_INVITE_URL),
+            InlineKeyboardButton(text="ግሩፕ ይቀላቀሉ", url=GROUP_INVITE_URL),
         ]]),
     )
     async with SessionFactory() as session:
@@ -77,14 +77,14 @@ async def handle_contact(message: Message) -> None:
         )
         pending = await get_pending_submission(session, user.id)
         if pending is None or pending.phone_number:
-            await message.answer("Please select a number first." if pending is None else "Phone number saved. Please send your payment receipt screenshot or document.")
+            await message.answer("መጀመሪያ ቁጥር ይምረጡ።" if pending is None else "ስልክ ተቀምጧል። የክፍያ ደረሰኝ ይላኩ።")
             return
         error = save_phone(pending, user, message.contact.phone_number)
         if error:
-            await message.answer("Invalid phone number. Please share a valid Telegram contact.")
+            await message.answer("ትክክለኛ ስልክ ቁጥር ይላኩ።")
             return
         await session.commit()
-    await message.answer("Phone number saved. Please send your payment receipt screenshot or document.")
+    await message.answer("ስልክ ተቀምጧል። የክፍያ ደረሰኝ ይላኩ። CBE :1000648955131 Dawit Wakayo Kulelo ")
 
 
 @router.message(F.text & ~F.text.startswith("/"))
@@ -102,7 +102,7 @@ async def handle_customer_text(message: Message) -> None:
         pending = await get_pending_submission(session, user.id)
         if pending is not None and pending.phone_number:
             await message.answer(
-                "A payment submission is already in progress. Please send your receipt screenshot or document."
+                "የክፍያ ደረሰኝዎን (ፎቶ ወይም ፋይል) ይላኩ።  CBE :1000648955131 Dawit Wakayo Kulelo"
             )
             return
 
@@ -110,9 +110,8 @@ async def handle_customer_text(message: Message) -> None:
         if lottery is not None and is_number_selection(text, lottery.start_number, lottery.end_number):
             submission, result_text = await create_number_submission(session, user, text)
             await message.answer(
-                result_text if submission is None else result_text + "\n\nPlease share or send your phone number."
+                result_text if submission is None else result_text + "\n\nስልክ ቁጥርዎን ይላኩ።"
             )
-            await _send_board(message, session, include_welcome=False)
             return
 
         if pending is not None and pending.phone_number is None:
@@ -121,7 +120,7 @@ async def handle_customer_text(message: Message) -> None:
                 await message.answer(error)
                 return
             await session.commit()
-            await message.answer("Phone number saved. Now send your payment receipt screenshot or document.")
+            await message.answer("ስልክ ተቀምጧል። አሁን የክፍያ ደረሰኝ ይላኩ።  CBE :1000648955131 Dawit Wakayo Kulelo")
             return
 
         _submission, result_text = await create_number_submission(session, user, text)
@@ -143,17 +142,17 @@ async def handle_receipt(message: Message) -> None:
         if pending is None:
             latest = await get_latest_submission(session, user.id)
             if latest is not None and latest.status == SubmissionStatus.PENDING_APPROVAL.value:
-                await message.answer("You have already submitted payment for this request.")
+                await message.answer("ክፍያዎን አስቀድመው ልከዋል።")
                 return
-            await message.answer("Please select numbers first.")
+            await message.answer("መጀመሪያ ቁጥር ይምረጡ።")
             return
         if pending.phone_number is None:
-            await message.answer("Please send your phone number before the payment receipt.")
+            await message.answer("ከደረሰኙ በፊት ስልክ ቁጥርዎን ይላኩ።")
             return
 
         existing = await session.scalar(select(Payment).where(Payment.submission_id == pending.id))
         if existing is not None:
-            await message.answer("You have already submitted payment for this request.")
+            await message.answer("ክፍያዎን አስቀድመው ልከዋል።")
             return
 
         file_id = message.photo[-1].file_id if message.photo else message.document.file_id
@@ -193,7 +192,7 @@ async def handle_receipt(message: Message) -> None:
         )
         submission_id = pending.id
 
-    await message.answer("Payment submitted successfully. It is awaiting administrator verification.")
+    await message.answer("ደረሰኝ ተልኳል። ማረጋገጫ ይጠብቁ።")
     try:
         if message.photo:
             await bot.send_photo(

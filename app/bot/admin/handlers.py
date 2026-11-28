@@ -34,6 +34,7 @@ from app.services.lottery_service import (
     number_payment_reference,
     numbers_by_status,
     open_lottery,
+    render_customer_board,
     sales_report,
     set_number_blocked,
     update_lottery_number,
@@ -540,9 +541,14 @@ async def _review_payment(callback: CallbackQuery, action: str, raw_id: str) -> 
         await callback.answer("Invalid submission.", show_alert=True)
         return
 
+    board_parts: list[str] = []
     async with SessionFactory() as session:
         if action == "approve":
             success, text = await approve_payment(session, submission_id, callback.from_user.id)
+            if text == "Payment approved.":
+                board = await render_customer_board(session)
+                if board:
+                    board_parts = chunk_text(board)
         else:
             success, text = await reject_payment(session, submission_id, callback.from_user.id)
         submission = await _load_submission(session, submission_id)
@@ -559,6 +565,10 @@ async def _review_payment(callback: CallbackQuery, action: str, raw_id: str) -> 
             submission.user.telegram_id,
             approval_customer_message(submission.lottery.name, numbers, submission.total_amount),
         )
+        for index, part in enumerate(board_parts):
+            await _notify(submission.user.telegram_id, part)
+            if index + 1 < len(board_parts):
+                await asyncio.sleep(0.2)
     elif action == "approve" and text.startswith("Conflict:"):
         await _notify(submission.user.telegram_id, conflict_customer_message())
     elif action == "reject" and success and text == "Payment rejected.":
