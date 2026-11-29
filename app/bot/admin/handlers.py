@@ -561,14 +561,14 @@ async def _review_payment(callback: CallbackQuery, action: str, raw_id: str) -> 
         return
     numbers = ", ".join(display_number(item.lottery_number.number) for item in submission.selected_numbers)
     if action == "approve" and text == "Payment approved.":
-        await _notify(
-            submission.user.telegram_id,
-            approval_customer_message(submission.lottery.name, numbers, submission.total_amount),
-        )
         for index, part in enumerate(board_parts):
             await _notify(submission.user.telegram_id, part)
             if index + 1 < len(board_parts):
                 await asyncio.sleep(0.2)
+        await _notify(
+            submission.user.telegram_id,
+            approval_customer_message(submission.lottery.name, numbers, submission.total_amount),
+        )
     elif action == "approve" and text.startswith("Conflict:"):
         await _notify(submission.user.telegram_id, conflict_customer_message())
     elif action == "reject" and success and text == "Payment rejected.":

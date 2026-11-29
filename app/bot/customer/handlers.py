@@ -84,7 +84,7 @@ async def handle_contact(message: Message) -> None:
             await message.answer("ትክክለኛ ስልክ ቁጥር ይላኩ።")
             return
         await session.commit()
-    await message.answer("ስልክ ተቀምጧል። የክፍያ ደረሰኝ ይላኩ። CBE :1000648955131 Dawit Wakayo Kulelo ")
+    await message.answer("ስልክ ተቀምጧል። የክፍያ ደረሰኝ ይላኩ። CBE : #1000648955131 Dawit Wakayo Kulelo     Telebirr: #0958817290 ")
 
 
 @router.message(F.text & ~F.text.startswith("/"))
@@ -102,7 +102,7 @@ async def handle_customer_text(message: Message) -> None:
         pending = await get_pending_submission(session, user.id)
         if pending is not None and pending.phone_number:
             await message.answer(
-                "የክፍያ ደረሰኝዎን (ፎቶ ወይም ፋይል) ይላኩ።  CBE :1000648955131 Dawit Wakayo Kulelo"
+                "የክፍያ ደረሰኝዎን (ፎቶ ወይም ፋይል) ይላኩ።  CBE : #1000648955131 Dawit Wakayo Kulelo     Telebirr: #0958817290 dawit"
             )
             return
 
@@ -120,7 +120,7 @@ async def handle_customer_text(message: Message) -> None:
                 await message.answer(error)
                 return
             await session.commit()
-            await message.answer("ስልክ ተቀምጧል። አሁን የክፍያ ደረሰኝ ይላኩ።  CBE :1000648955131 Dawit Wakayo Kulelo")
+            await message.answer("ስልክ ተቀምጧል። አሁን የክፍያ ደረሰኝ ይላኩ።  CBE : #1000648955131 Dawit Wakayo Kulelo     Telebirr: #0958817290 dawit ")
             return
 
         _submission, result_text = await create_number_submission(session, user, text)
@@ -177,6 +177,8 @@ async def handle_receipt(message: Message) -> None:
         )
         numbers = ", ".join(display_number(item.lottery_number.number) for item in pending.selected_numbers)
         customer_name = escape(pending.user.full_name or "Unknown")
+        username_part = f" (@{escape(pending.user.telegram_username)})" if pending.user.telegram_username else ""
+        customer_link = f'<a href="tg://user?id={pending.user.telegram_id}">{customer_name}</a>{username_part}'
         keyboard = InlineKeyboardMarkup(inline_keyboard=[[
             InlineKeyboardButton(text="APPROVE PAYMENT", callback_data=f"approve:{pending.id}"),
             InlineKeyboardButton(text="REJECT PAYMENT", callback_data=f"reject:{pending.id}"),
@@ -185,7 +187,7 @@ async def handle_receipt(message: Message) -> None:
         ]])
         caption = (
             f"<b>NEW PAYMENT - {escape(pending.reference)}</b>\n"
-            f"Customer: {customer_name}\n"
+            f"Customer: {customer_link}\n"
             f"Phone: {escape(pending.phone_number or '')}\n"
             f"Numbers: {escape(numbers)}\n"
             f"Amount: {pending.total_amount} ETB"
